@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: tabletop_rules_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tabletop_rules
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d tabletop_rules"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tabletop_rules_network
+
+volumes:
+  postgres_data:
+    driver: local
+networks:
+  tabletop_rules_network:
+    driver: bridge
